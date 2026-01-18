@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hangman Game</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎮 Hangman Game</h1>
+      <div class="header-controls">
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+        <button id="theme-btn" class="icon-btn" title="Change Theme">🌙</button>
+      </div>
+    </div>
+
+    <!-- Score & Stats Display -->
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-label">Total Score:</span>
+        <span class="stat-value" id="total-score">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Games Won:</span>
+        <span class="stat-value" id="games-won">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Games Lost:</span>
+        <span class="stat-value" id="games-lost">0</span>
+      </div>
+    </div>
+    
+    <!-- Setup Panel -->
+    <div id="setup" class="setup">
+      <div class="setup-group">
+        <label for="difficulty">Difficulty:</label>
+        <select id="difficulty">
+          <option value="easy">Easy (4-6 letters)</option>
+          <option value="medium" selected>Medium (6-8 letters)</option>
+          <option value="hard">Hard (8+ letters)</option>
+        </select>
+      </div>
+
+      <div class="setup-group">
+        <label for="category">Category:</label>
+        <select id="category">
+          <option value="all" selected>All Words</option>
+          <option value="animals">🐾 Animals</option>
+          <option value="food">🍕 Food</option>
+          <option value="tech">💻 Technology</option>
+          <option value="movies">🎬 Movies</option>
+          <option value="countries">🌍 Countries</option>
+          <option value="sports">⚽ Sports</option>
+        </select>
+      </div>
+
+      <div class="setup-group">
+        <label>
+          <input type="checkbox" id="timer-mode">
+          Enable Timer (60 seconds)
+        </label>
+      </div>
+
+      <button id="start-btn" class="btn">Start Game</button>
+    </div>
+
+    <!-- Game Panel -->
+    <div id="game" class="game" style="display: none;">
+      <div class="game-header">
+        <div class="lives-display">
+          <span id="lives-label">Lives:</span>
+          <span id="lives-hearts">❤️ ❤️ ❤️</span>
+        </div>
+        <div class="timer-display" id="timer-display" style="display: none;">
+          <span id="timer">60</span>s
+        </div>
+      </div>
+
+      <div class="game-content">
+        <!-- Hangman Drawing -->
+        <div class="hangman-section">
+          <svg width="150" height="250" viewBox="0 0 150 250">
+            <line x1="20" y1="230" x2="130" y2="230" stroke="currentColor" stroke-width="4"/>
+            <line x1="50" y1="230" x2="50" y2="20" stroke="currentColor" stroke-width="4"/>
+            <line x1="50" y1="20" x2="130" y2="20" stroke="currentColor" stroke-width="4"/>
+            <line x1="130" y1="20" x2="130" y2="50" stroke="currentColor" stroke-width="4"/>
+            
+            <circle id="head" cx="130" cy="70" r="20" stroke="currentColor" stroke-width="4" fill="none" style="display: none;"/>
+            <line id="body" x1="130" y1="90" x2="130" y2="150" stroke="currentColor" stroke-width="4" style="display: none;"/>
+            <line id="leftArm" x1="130" y1="110" x2="100" y2="130" stroke="currentColor" stroke-width="4" style="display: none;"/>
+            <line id="rightArm" x1="130" y1="110" x2="160" y2="130" stroke="currentColor" stroke-width="4" style="display: none;"/>
+            <line id="leftLeg" x1="130" y1="150" x2="110" y2="190" stroke="currentColor" stroke-width="4" style="display: none;"/>
+            <line id="rightLeg" x1="130" y1="150" x2="150" y2="190" stroke="currentColor" stroke-width="4" style="display: none;"/>
+          </svg>
+          <div class="hangman-stats">
+            <p>Wrong: <span id="wrong-count">0</span>/6</p>
+          </div>
+        </div>
+
+        <!-- Game Info -->
+        <div class="info-section">
+          <div class="word-display" id="word-display"></div>
+          <div class="category-info" id="category-info"></div>
+          <div class="wrong-letters">
+            <strong>Wrong Letters:</strong> <span id="wrong-letters"></span>
+          </div>
+          <button id="hint-btn" class="hint-btn">💡 Get Hint</button>
+          <div id="hint-display" class="hint-display" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Alphabet Buttons -->
+      <div class="alphabet-buttons" id="alphabet"></div>
+
+      <!-- Message -->
+      <div class="message" id="message"></div>
+
+      <!-- Game Controls -->
+      <div class="game-controls">
+        <button id="continue-btn" class="btn" style="display: none;">Continue Game</button>
+        <button id="play-again-btn" class="btn" style="display: none;">Play Again</button>
+        <button id="back-btn" class="btn secondary">Back to Menu</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal" style="display: none;">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚙️ Settings</h2>
+          <button class="close-btn" id="close-settings">&times;</button>
+        </div>
+
+        <div class="settings-tabs">
+          <button class="tab-btn active" data-tab="gameplay">Gameplay</button>
+          <button class="tab-btn" data-tab="audio">Audio</button>
+          <button class="tab-btn" data-tab="visual">Visual</button>
+          <button class="tab-btn" data-tab="accessibility">Accessibility</button>
+        </div>
+
+        <div class="settings-content">
+          <!-- Gameplay Tab -->
+          <div id="gameplay" class="tab-content active">
+            <div class="setting-item">
+              <label for="difficulty-setting">Default Difficulty:</label>
+              <select id="difficulty-setting" class="theme-select">
+                <option value="easy">Easy (4-6 letters)</option>
+                <option value="medium" selected>Medium (6-8 letters)</option>
+                <option value="hard">Hard (8+ letters)</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label class="checkbox-label">
+                <input type="checkbox" id="sound-effects" checked>
+                Enable Sound Effects
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="checkbox-label">
+                <input type="checkbox" id="music-enabled" checked>
+                Enable Background Music
+              </label>
+            </div>
+          </div>
+
+          <!-- Audio Tab -->
+          <div id="audio" class="tab-content">
+            <div class="setting-item">
+              <label>Sound Volume</label>
+              <div class="slider-container">
+                <input type="range" id="sound-volume" min="0" max="100" value="70" class="slider">
+                <span class="volume-value">70%</span>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Music Volume</label>
+              <div class="slider-container">
+                <input type="range" id="music-volume" min="0" max="100" value="50" class="slider">
+                <span class="volume-value">50%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Tab -->
+          <div id="visual" class="tab-content">
+            <div class="setting-item">
+              <label>Theme</label>
+              <select id="theme-select" class="theme-select">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="cute">Cute</option>
+                <option value="spooky">Spooky</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Accessibility Tab -->
+          <div id="accessibility" class="tab-content">
+            <div class="setting-item">
+              <label class="checkbox-label">
+                <input type="checkbox" id="high-contrast">
+                High Contrast Mode
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="checkbox-label">
+                <input type="checkbox" id="colorblind-mode">
+                Colorblind Mode
+              </label>
+            </div>
+            <div class="setting-item">
+              <button id="reset-stats" class="btn secondary">Reset All Stats</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="confirm-settings" class="btn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
